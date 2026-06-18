@@ -1,0 +1,29 @@
+services:
+  users-service:
+    build: ./users-service
+    ports:
+      - "3001:3001"
+
+  orders-service:
+    build: ./orders-service
+    ports:
+      - "3002:3002"
+
+  kong:
+    image: kong:3
+    volumes:
+      - ./kong.yml:/usr/local/kong/declarative/kong.yml:ro
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /usr/local/kong/declarative/kong.yml
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
+      KONG_PROXY_LISTEN: "0.0.0.0:8000, 0.0.0.0:8443 ssl http2"
+    ports:
+      - "3003:8000" # Porta por onde sua aplicação vai consumir as APIs
+    depends_on:
+      - orders-service
+      - users-service
+
