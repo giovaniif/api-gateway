@@ -13,6 +13,7 @@ app.get('/orders', (req, res) => {
   const result = userId
     ? orders.filter(o => o.userId === parseInt(userId))
     : orders;
+  console.log(req.headers['x-company-id'])
   res.json(result);
 });
 
